@@ -12,7 +12,7 @@ SECRET = E("WEBHOOK_SECRET", "")
 IDS = [int(x) for x in E("ALLOWED_USER_IDS", "").replace(" ", "").split(",") if x]   # first id = owner
 NAMES = dict(p.split(":", 1) for p in E("USER_NAMES", "").replace(" ", "").split(",") if ":" in p)  # id:name,id:name
 HER = E("HER_NAME", "Rachel")
-PETS = E("PET_NAMES", "yene,lij")
+PETS = E("PET_NAMES", "yene,naol")
 BASE = E("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai").rstrip("/")
 KEY = E("LLM_API_KEY", "")
 MODELS = [E("LLM_MODEL", "gemini-3.5-flash")] + [m.strip() for m in E("LLM_FALLBACK_MODELS", "").split(",") if m.strip()]
@@ -86,7 +86,7 @@ def redis(*cmd):
     if not (R_URL and R_TOK): return None
     try: return http_json(R_URL, list(cmd), {"Authorization": f"Bearer {R_TOK}"}, timeout=5).get("result")
     except Exception as e: print("redis error", type(e).__name__); return False
-    
+
 def llm(system, msgs):
     for attempt in range(4):
         model = MODELS[attempt % len(MODELS)]
@@ -133,7 +133,7 @@ def app(environ, start_response):
     def reply(status, body=b"ok"):
         start_response(status, [("Content-Type", "text/plain"), ("Content-Length", str(len(body)))]); return [body]
     if environ["REQUEST_METHOD"] != "POST":
-        return reply("200 OK", b"bot is up")
+        return reply("200 OK", f"bot is up | token set: {bool(TOKEN)} | secret set: {bool(SECRET)} | allowed ids: {len(IDS)} | llm key set: {bool(KEY)} | models: {MODELS} | redis: {bool(R_URL and R_TOK)}".encode())
     try:
         if SECRET and environ.get("HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN") != SECRET:
             return reply("403 Forbidden", b"forbidden")
