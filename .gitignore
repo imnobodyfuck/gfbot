@@ -1,2 +1,6 @@
-data/
 .env
+__pycache__/
+.vercel/
+data/*
+!data/pairs.jsonl
+!data/style.json
