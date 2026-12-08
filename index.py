@@ -85,8 +85,8 @@ def tg(method, **kw):
 def redis(*cmd):
     if not (R_URL and R_TOK): return None
     try: return http_json(R_URL, list(cmd), {"Authorization": f"Bearer {R_TOK}"}, timeout=5).get("result")
-    except Exception as e: print("redis error", type(e).__name__); return None
-
+    except Exception as e: print("redis error", type(e).__name__); return False
+    
 def llm(system, msgs):
     for attempt in range(4):
         model = MODELS[attempt % len(MODELS)]
