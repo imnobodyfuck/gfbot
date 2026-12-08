@@ -1,0 +1,3 @@
+{
+  "functions": { "api/webhook.py": { "maxDuration": 60, "includeFiles": "data/**" } }
+}
